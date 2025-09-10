@@ -56,5 +56,48 @@ namespace MeuTodo.Controller
                 return BadRequest(ex.ToString);
             }
         }
+
+        [HttpPut(template:"todos/{id}")]
+        public async Task<IActionResult> PutAsync([FromServices] AppDbContext context, [FromBody] CreateTodoViewModel model, [FromRoute] int id)
+        {
+            if (!ModelState.IsValid) return BadRequest();
+
+            var todo = await context.Todos.FirstOrDefaultAsync(x => x.Id == id);
+
+            if (todo == null) return NotFound();
+
+            try
+            {
+                todo.Title = model.Title;
+
+
+                context.Todos.Update(todo);
+                await context.SaveChangesAsync();
+                return Ok(todo);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.ToString());
+            }
+        }
+
+        [HttpDelete(template:"todos/{id}")]
+        public async Task<IActionResult> DelteAsync([FromServices] AppDbContext context, [FromBody] CreateTodoViewModel model, [FromRoute] int id)
+        {
+            var todo = await context.Todos.FirstOrDefaultAsync(x => x.Id == id);
+
+            try
+            {
+                context.Todos.Remove(todo);
+                await context.SaveChangesAsync();
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+
+                return BadRequest(ex.ToString());
+            }
+
+        }
     }
 }
